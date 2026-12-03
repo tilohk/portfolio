@@ -65,7 +65,7 @@ export default function HomePage() {
             alt=""
             fill
             sizes="10vw"
-            className="scale-125 object-cover blur-3xl"
+            className={`scale-125 object-cover blur-3xl ${latest.lightCover ? "invert" : ""}`}
           />
           {/* The uncropped cover, clearly off-center. */}
           <figure className="absolute top-[12%] right-[8%] w-[70%] lg:top-[15%]">

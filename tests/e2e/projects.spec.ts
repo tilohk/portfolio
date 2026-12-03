@@ -63,6 +63,21 @@ test.describe("the landing page links to the newest project", () => {
       );
     });
   }
+
+  test("inverts the blurred backdrop only for a light cover", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    // The first image in the cover link is the blurred backdrop.
+    const backdrop = page
+      .getByRole("link", { name: newest.title, exact: true })
+      .locator("img")
+      .first();
+    await expect(backdrop).toHaveCSS(
+      "filter",
+      newest.lightCover ? /invert\(1\)/ : /^blur\([^)]*\)$/,
+    );
+  });
 });
 
 test.describe("case study images open in a zoomable dialog", () => {
