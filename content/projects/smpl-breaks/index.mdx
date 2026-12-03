@@ -1,0 +1,42 @@
+---
+title: smpl_breaks
+slug: smpl-breaks
+tags: [software, music, open source]
+date: 2026-12-03
+summary: An open-source breakbeat sampler plugin. Hold a note and a chain of up to four loops plays in sync with the host, gets re-sliced, switched and glitched, then runs through a crunchy character chain.
+role: Design and development
+stack: [C++20, JUCE 8, CMake, Python, GitHub Actions, Claude Code]
+cover: ./cover.jpg
+lightCover: true
+coverAlt: The plugin window on a light grey background with orange accents. Across the top are four loop slots; slots 1 and 2 hold jungle loops shown as black waveforms on a slice grid with an orange playhead, slots 3 and 4 are empty. Below are knob groups labelled playback, transients, crunch, repeat, mangle, filter, distortion and space, and on the right an output knob above two level meters with a limit light.
+links:
+  repo: https://github.com/tilohk/smpl_breaks
+---
+
+## Context
+
+smpl_breaks is a breakbeat sampler instrument. You hold a note and a chain of up to four break loops plays in time with the host. Along the way the loops are re-sliced, switched and glitched, then run through a crunchy character chain.
+
+The plugin is open source under the AGPLv3. It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
+
+## Approach
+
+I built it in Claude Code sessions, with the same workflow as [dub_siren](/projects/dub-siren): a written plan first, then nine milestones, each with a clear "done when" check.
+
+- **No third-party samples.** The 100 factory loops in five styles (funk, jungle, broken, halftime, idm) are synthesised by my own Python generator. A fixed seed always renders the same set, so the loops are not kept in git. CI renders them and ships them in every release zip.
+- **Slices instead of time-stretching.** In Slice-sync mode, each 1/16 slice starts on the host's grid and plays at its own speed, so any tempo works without stretch artefacts. Slice starts move to the real hit nearby, so a drummer's early hits are never cut in half. Repitch mode plays the whole loop faster or slower instead, like classic jungle.
+- **Glitches you can bounce.** Repeat, reverse, scramble, skip and tape stop are each a chance per slice. The dice rolls are tied to the song position, so the same bar always glitches the same way and a bounce sounds like what you heard.
+- **Your own loops too.** A user folder takes WAV, AIFF and FLAC breaks. Tempo and hits are detected on first use and cached in a sidecar file.
+- **Measured, not assumed.** Engine tests cover the slice grid, chain switching and glitch repeatability. A performance check runs the real processor at 48 kHz / 128 samples and fails on any memory allocation on the audio thread. A small tool renders audio and the interface offline, without a host, so I could listen to and look at every milestone.
+
+## What it does
+
+- Four slots with their own loop, an on/off square and a dice button for a random loop. The chain switches every 1/8 to 4 bars, in order or at random. **Slice Mix** borrows single slices from the other slots.
+- Pitch, Swing and **Half-time**. The MIDI note transposes the loop, with C3 at its original pitch.
+- Transient Attack and per-slice Decay, bit and sample-rate crunch, an LP/HP/BP filter, Tape, Tube or Hard drive, and **Space**: Room, Plate or a tempo-synced Dub delay.
+- An always-on safety limiter on the output, and 12 level-matched factory presets.
+- Waveforms with the slice grid, a playhead and marks that flash on glitched slices.
+
+## Outcome
+
+Version 1.0.0 is released on GitHub for macOS, Windows and Linux. Every push is built and tested on all three systems, including `pluginval` at strictness level 10 on every plug-in format and Apple's `auval`.
