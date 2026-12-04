@@ -20,6 +20,26 @@ test("lists all projects newest first, each with its tags", async ({
   }
 });
 
+test("shows three equally sized projects per row on wide screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/projects");
+  const boxes = await Promise.all(
+    sortByDate(projects).map((p) =>
+      page.getByRole("img", { name: p.coverAlt }).boundingBox(),
+    ),
+  );
+  const [first] = boxes;
+  if (!first) throw new Error("Expected at least one project in content/");
+  for (const [index, box] of boxes.entries()) {
+    expect(box?.width).toBeCloseTo(first.width, 0);
+    expect(box?.height).toBeCloseTo(first.height, 0);
+    const row = Math.floor(index / 3);
+    expect(box?.y).toBeCloseTo(boxes[row * 3]?.y ?? Number.NaN, 0);
+  }
+});
+
 test("opens a case study from the grid, showing its tags", async ({ page }) => {
   const [project] = projects;
   if (!project) throw new Error("Expected at least one project in content/");
