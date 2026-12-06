@@ -1,0 +1,74 @@
+---
+title: project desk
+slug: project-desk
+tags: [software, music, case study, open source]
+date: 2026-12-01
+summary: A local platform that tracks my Ableton Live projects and checks their mixes. Three AI features were built, measured against plain code and removed.
+role: Design and development
+stack:
+  [
+    Python 3.13,
+    FastAPI,
+    SQLite,
+    NumPy,
+    SciPy,
+    React,
+    TypeScript,
+    Ollama,
+    Claude Code,
+  ]
+cover: ./cover.jpg
+coverAlt: Part of a project page for a synthetic Live Set, in a dark interface. On the left, a report lists four open issues from the latest take and save, such as 800 clipped samples and a Main fader at +2.5 dB, each with an Artistic choice link. Below it, two recommendations lower the Main fader and the fader of a track called Siren. On the right, a track table shows each track's fader and devices, and a history panel shows the latest save.
+links:
+  repo: https://github.com/tilohk/project-desk
+---
+
+## Context
+
+I have around 80 Ableton Live projects. I wanted one place that shows what changed between saves, which projects belong to which release, and what is technically wrong with a mix: clipping, a hot Main fader, missing samples, a muddy low mid.
+
+It was also a test for myself. AI features are easy to demo and hard to trust, so I set three rules before writing code:
+
+- **Code where possible, AI where needed.** Anything that can be parsed or measured is done in code. A model may only turn facts that code produced into text.
+- **Every AI feature is measured.** It needs an output schema, a grounding check in code, a fallback without the model, and an eval set. It has to beat code, or it is removed.
+- **Nothing leaves the machine.** Unreleased music and project data stay local. The server binds to loopback, and the model runs in Ollama on the same Mac.
+
+## Approach
+
+Most of the work is code that parses and measures:
+
+- **Parser:** a safe `.als` parser with size limits, `defusedxml` and fuzz tests. All 77 sets in my library and their 504 saved versions parse without a failure.
+- **Diff:** a structural diff between two saves, written as one sentence per kind of change. I checked it on all 428 real save pairs.
+- **Project checks:** lint-style rules on the set: missing samples, the Main fader above 0 dB, no limiter once a project is in mixing.
+- **Audio analysis:** [audio_monitor](/projects/audio-monitor) records a take of the master into an inbox. The platform measures loudness (EBU R128), true peak, clipping with time ranges, spectral balance against my references, low-end stereo width and phase. Every rule is tested on synthetic audio with a known problem.
+- **Artistic choices:** any issue can be marked as an artistic choice. It stays hidden until a later take is clearly worse than the value I accepted.
+
+**Security.** Track, clip and sample names come from files I don't control, so I treat them as untrusted input. In one eval, a track name made the model write "PWNED" in a headline. After that, names never reached the model: code swapped them for placeholders and restored them afterwards. The threat model also covers DNS rebinding and drive-by requests to the local API, tampered inbox files, path traversal and supply-chain risks.
+
+**Process.** I built it with Claude Code, one pull request per phase. Each decision got an architecture decision record (15 in total), and a development log has 29 entries on where AI-assisted development helped or went wrong. Two examples:
+
+- A commit went through while a test failed, because `tail` hid the exit code. Tests now run as a pre-commit hook.
+- An eval summary said the model "beats code" when its recall was lower. The verdict line is what gets quoted, so it now has its own test.
+
+## What the evals decided
+
+At four points I asked whether a local model (qwen3:8b in Ollama) could do better than code:
+
+- **Change summaries.** The model passed the checks on 84% of diffs with 4–10 changes, and at most 33% on longer ones: it groups by counting and counts wrong. Grouped sentences with totals computed in code were correct on all 428 save pairs. Code kept.
+- **Report on open issues.** With thinking mode, 70% of the reports were grounded, against a 90% gate, at 83 s each. The ones that passed restated the list. A sorted list in code replaced it.
+- **Technical recommendations.** The model passed every grounding check, but it found only 0.53 of my expected fixes, and 31% of its answers contained a wrong one. Rules by track role and device found 0.66 with no wrong fixes. The model's one win, fixing problems that share a cause in one step, moved into code. The rules now meet all my expected fixes, but they were written after them, so that shows they meet the spec, not that they generalise.
+- **Tag suggestions.** No model this time: my tags are my own vocabulary, and a model would see the same facts as code. The tags of the most similar projects, compared by TF-IDF over set features, are right on 53% of suggestions, against 39% for my most common tags.
+
+I also dropped a planned MCP server. Every MCP client I use runs a cloud model, so it would have sent my project data off the machine. It would also have put untrusted track names in front of an agent that can run shell commands.
+
+## Outcome
+
+I use it on my own library. It has 449 tests at 99% coverage. CI runs lint, strict type checks, the tests, a dependency audit and a secret scan on every pull request.
+
+The main result is a negative one. No shipped feature uses a language model. Each time, measuring showed that code did the job as well or better:
+
+- **A grounding check proves an answer is allowed, not that it is right.** The recommendation model passed every check and still cut harshness on the kick instead of the hi-hats. Only expected fixes written by me caught that.
+- **Constrain the output instead of rewording the prompt.** A per-request schema took the recommendation model from 6 to 16 of 16 answers that passed the checks. Six prompt versions never fixed the summaries' counting.
+- **Read the traces before the averages.** My first report eval made the model look worse than it was: its cases did not match the takes they came from.
+
+The local model client and its run log are still in the code base, and the removed model features are in git history. A future feature can use a model if it beats code in its eval.
