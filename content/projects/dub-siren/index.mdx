@@ -20,7 +20,7 @@ The plugin is open source under the AGPLv3. It runs as VST3, AU, LV2 and a stand
 
 ## Approach
 
-I built it in Claude Code sessions, with the same phased workflow as [audible_spec](/projects/software/audible-spec) and [flux_filter](/projects/software/flux-filter):
+I built it in Claude Code sessions, with the same phased workflow as [audible_spec](/projects/audible-spec) and [flux_filter](/projects/flux-filter):
 
 - **Plain C++ sound engine.** The oscillator, LFO, envelope and tape echo are plain C++ without JUCE, so they can be tested offline.
 - **Fewer controls.** The first version exposed 23 controls. I cut them to 14: attack, low cut and echo width became fixed values, Tape and Wow were merged into one knob, and the pitch knob now sets the note the trigger and MIDI C3 play.
