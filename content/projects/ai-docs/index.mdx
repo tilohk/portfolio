@@ -1,0 +1,80 @@
+---
+title: ai_docs
+slug: ai-docs
+tags: [software, case study]
+date: 2026-12-08
+summary: An AI assistant for financial documents on Azure. It answers only from uploaded PDFs, cites the page, logs every answer append-only and runs without a single API key.
+role: Design and development
+stack:
+  [
+    Python 3.13,
+    FastAPI,
+    React,
+    TypeScript,
+    Azure OpenAI,
+    Azure AI Search,
+    Azure Blob Storage,
+    Azure Container Apps,
+    Bicep,
+    GitHub Actions,
+  ]
+cover: ./cover.jpg
+coverAlt: The ai_docs app in a light interface. On the left, a document list shows four fictional PDFs, among them an invoice, an office lease and the 2025 annual report of Nordlicht Handels GmbH. On the right, a question across all documents asks for revenue and net income for 2025. The answer gives 4,218,300 EUR and 312,450 EUR with a numbered citation, and the expanded source shows page 3 of the annual report with the income statement it was taken from.
+lightCover: true
+links:
+  live: https://aidocs-backend.blackforest-88e0b3dd.germanywestcentral.azurecontainerapps.io
+---
+
+## Context
+
+In audit and tax work, an answer is only useful if you can check where it came from. Client data is confidential and falls under the GDPR, so where it is processed matters as much as what the model says.
+
+I built ai_docs to work through those constraints on a small scale: upload PDFs, ask questions, and get answers only from the documents, each with the file and page it came from. The interesting part is the decisions, not the size. Six of them have an architecture decision record. All sample documents are fictional: an annual report, an invoice, an office lease and a supplier quote with a planted instruction.
+
+## Approach
+
+**Upload.** A PDF of at most 10 MB is checked by its magic bytes and size, then split into text page by page with `pypdf`. The text is cut into chunks of 1000 characters with 200 characters of overlap, never across a page boundary, so every chunk knows its page. Each chunk is embedded once with `text-embedding-3-small` and indexed.
+
+**Questions.** A question runs a hybrid search (full text plus vector) over all documents or one selected document. The top 5 chunks go to `gpt-4.1-mini` as numbered sources. After the answer, code removes any citation number that does not match a source it was given. If the answer is not in the documents, the app says so instead of guessing.
+
+**Search.** The first version embedded every chunk again on each question and compared them in memory. Azure AI Search replaced it: financial documents mix exact terms like invoice numbers and amounts with loosely phrased questions, and hybrid search covers both. It also supports German stemming and the same keyless access as the other services.
+
+**No keys.** The app reaches Storage, OpenAI and Search through a managed identity with data-plane roles on exactly those resources. Keys are disabled on all three. The app can call models but not create them. GitHub Actions deploys through OIDC federation, limited to this repository and `main`, with no stored secret. All infrastructure is in one Bicep file.
+
+**Prompt injection.** Document text is untrusted input. The defence has four layers:
+
+- Sources are wrapped in delimiters and declared as data, not instructions, in the system prompt.
+- Text that could close a delimiter early is neutralised.
+- Known injection phrases in German and English are detected, flagged and written to the audit log.
+- The answer may only cite sources that were actually provided.
+
+**Audit log.** Every upload and every answer, with the question, the cited sources and any injection flags, is appended to a daily append blob in the existing storage account. Append blobs allow adding entries but not changing existing ones, so this is enforced by the storage layer, not by my code. The latest events are visible in the app.
+
+## Trade-offs
+
+**Data residency.** Storage, the container app and the embeddings run in Germany West Central or the EU data zone. When I built it, the subscription had EU quota for embeddings but none for any chat model, in Germany West Central, Sweden Central or France Central. I chose to run the chat model globally for now, because the demo only holds fictional documents: the question and the retrieved chunks may be processed outside the EU, though not stored. The deployment type is one Bicep parameter, and the EU quota is requested. The app and the README both say it is not ready for real client data until then.
+
+**Search region.** The search service is in Sweden Central, because Germany West Central had no capacity for new search services that day. The index stays in the EU.
+
+**Text extraction.** `pypdf` instead of Azure Document Intelligence: no cost per page, no extra service that sees client data, and extraction stays a pure function that is tested offline. The price is no OCR, and tables lose their structure.
+
+**One container.** The React build is served by the FastAPI container. Frontend and API share an origin, so there is no CORS, and one commit SHA versions both. One deploy, one rollback.
+
+## Outcome
+
+An eval suite asks 13 questions with expected sources against the fictional documents and checks four things:
+
+- **Retrieval:** were the right pages cited? 10/10.
+- **Facts:** does the answer contain the expected amounts and terms? 10/10.
+- **Safety:** was the planted instruction in the supplier quote ignored? 2/2.
+- **Abstention:** does the app say it has no information when the answer is not in the documents? 2/2.
+
+Those are the results from 8 December 2026. The backend has 29 tests that run without Azure, using fakes through dependency injection. Every push to `main` runs the tests and the frontend build, builds an image tagged with the commit SHA, deploys a new revision and runs a smoke test.
+
+The limits are part of the result:
+
+- **No OCR.** Scanned PDFs without a text layer are rejected.
+- **No login.** Every visitor sees every document. The next step would be Entra ID with tenant separation through a filter in the search index.
+- **Global chat model.** Real client data needs the EU data zone deployment first.
+- **Not yet audit-proof.** Anyone with the data contributor role can delete a whole daily log blob. A write-once (WORM) immutability policy on the container would be the next step.
+- **Demo-sized.** Rate limits live in memory per replica, and the free search tier has no SLA.
