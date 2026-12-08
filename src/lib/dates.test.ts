@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMonthRange, sortByDate } from "./dates";
+import {
+  formatDate,
+  formatMonthRange,
+  latestProject,
+  sortByDate,
+} from "./dates";
 
 describe("sortByDate", () => {
   it("puts the newest item first without mutating the input", () => {
@@ -10,6 +15,23 @@ describe("sortByDate", () => {
     ];
     expect(sortByDate(items).map((i) => i.id)).toEqual(["new", "mid", "old"]);
     expect(items[0]?.id).toBe("old");
+  });
+});
+
+describe("latestProject", () => {
+  const old = { id: "old", date: "2024-03-01T00:00:00.000Z", featured: false };
+  const newest = {
+    id: "new",
+    date: "2026-11-01T00:00:00.000Z",
+    featured: false,
+  };
+
+  it("picks the newest project when none is featured", () => {
+    expect(latestProject([old, newest])?.id).toBe("new");
+  });
+
+  it("picks a featured project over a newer one", () => {
+    expect(latestProject([{ ...old, featured: true }, newest])?.id).toBe("old");
   });
 });
 

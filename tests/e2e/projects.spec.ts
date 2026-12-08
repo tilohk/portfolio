@@ -1,6 +1,6 @@
 import { projects } from "#site/content";
 import { expect, test } from "@playwright/test";
-import { sortByDate } from "@/lib/dates";
+import { latestProject, sortByDate } from "@/lib/dates";
 
 // Expectations come from the generated content, so the tests keep working as content changes.
 test("lists all projects newest first, each with its tags", async ({
@@ -70,17 +70,17 @@ test.describe("old category URLs redirect", () => {
   }
 });
 
-test.describe("the landing page links to the newest project", () => {
-  const [newest] = sortByDate(projects);
-  if (!newest) throw new Error("Expected at least one project in content/");
+test.describe("the landing page links to the latest project", () => {
+  const latest = latestProject(projects);
+  if (!latest) throw new Error("Expected at least one project in content/");
 
   // The text link and the cover area, which is named by its caption.
-  for (const name of ["Latest project", newest.title]) {
+  for (const name of ["Latest project", latest.title]) {
     test(`through "${name}"`, async ({ page }) => {
       await page.goto("/");
       await page.getByRole("link", { name, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        newest.title,
+        latest.title,
       );
     });
   }
@@ -91,12 +91,12 @@ test.describe("the landing page links to the newest project", () => {
     await page.goto("/");
     // The first image in the cover link is the blurred backdrop.
     const backdrop = page
-      .getByRole("link", { name: newest.title, exact: true })
+      .getByRole("link", { name: latest.title, exact: true })
       .locator("img")
       .first();
     await expect(backdrop).toHaveCSS(
       "filter",
-      newest.lightCover ? /invert\(1\)/ : /^blur\([^)]*\)$/,
+      latest.lightCover ? /invert\(1\)/ : /^blur\([^)]*\)$/,
     );
   });
 });

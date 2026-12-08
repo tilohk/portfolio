@@ -5,6 +5,13 @@ export function sortByDate<T extends { date: string }>(
   return items.toSorted((a, b) => b.date.localeCompare(a.date));
 }
 
+/** The featured project if one is marked, otherwise the newest. */
+export function latestProject<T extends { date: string; featured: boolean }>(
+  projects: readonly T[],
+): T | undefined {
+  return projects.find((p) => p.featured) ?? sortByDate(projects)[0];
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
   timeZone: "UTC",

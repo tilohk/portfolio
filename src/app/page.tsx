@@ -1,7 +1,7 @@
 import { projects } from "#site/content";
 import Image from "next/image";
 import Link from "next/link";
-import { sortByDate } from "@/lib/dates";
+import { latestProject } from "@/lib/dates";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 
 const DISCIPLINES = [
@@ -23,7 +23,7 @@ const personJsonLd = {
 };
 
 export default function HomePage() {
-  const latest = sortByDate(projects)[0];
+  const latest = latestProject(projects);
 
   return (
     <div className="grid lg:min-h-dvh lg:grid-cols-[1fr_50vw]">
