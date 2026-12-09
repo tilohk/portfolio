@@ -23,13 +23,14 @@ coverAlt: The ai_docs app in a light interface. On the left, a document list sho
 lightCover: true
 links:
   live: https://aidocs-backend.blackforest-88e0b3dd.germanywestcentral.azurecontainerapps.io
+  repo: https://github.com/tilohk/ai-docs
 ---
 
 ## Context
 
 In audit and tax work, an answer is only useful if you can check where it came from. Client data is confidential and falls under the GDPR, so where it is processed matters as much as what the model says.
 
-I built ai_docs to work through those constraints on a small scale: upload PDFs, ask questions, and get answers only from the documents, each with the file and page it came from. The interesting part is the decisions, not the size. Six of them have an architecture decision record. All sample documents are fictional: an annual report, an invoice, an office lease and a supplier quote with a planted instruction.
+I built ai_docs to work through those constraints on a small scale: upload PDFs, ask questions, and get answers only from the documents, each with the file and page it came from. The interesting part is the decisions, not the size. Six of them have an architecture decision record. The repository holds the decision records, the tests and the eval suite. All sample documents are fictional: an annual report, an invoice, an office lease and a supplier quote with a planted instruction.
 
 ## Approach
 
@@ -48,7 +49,7 @@ I built ai_docs to work through those constraints on a small scale: upload PDFs,
 - Known injection phrases in German and English are detected, flagged and written to the audit log.
 - The answer may only cite sources that were actually provided.
 
-**Audit log.** Every upload and every answer, with the question, the cited sources and any injection flags, is appended to a daily append blob in the existing storage account. Append blobs allow adding entries but not changing existing ones, so this is enforced by the storage layer, not by my code. The latest events are visible in the app.
+**Audit log.** Every upload and every answer, with the question, the cited sources and any injection flags, is appended to a daily append blob in the existing storage account. Append blobs allow adding entries but not changing existing ones, so this is enforced by the storage layer, not by my code. The latest events are visible in the app. The stored log keeps the full client IP address, because without it an event cannot be traced back. The public view shortens it to the network part (IPv4 /16, IPv6 /48), since IP addresses are personal data.
 
 ## Trade-offs
 
@@ -57,6 +58,8 @@ I built ai_docs to work through those constraints on a small scale: upload PDFs,
 **Search region.** The search service is in Sweden Central, because Germany West Central had no capacity for new search services that day. The index stays in the EU.
 
 **Text extraction.** `pypdf` instead of Azure Document Intelligence: no cost per page, no extra service that sees client data, and extraction stays a pure function that is tested offline. The price is no OCR, and tables lose their structure.
+
+**Public demo.** Anyone can upload and ask, so each client has rate limits for uploads and questions, and a daily cap across all clients bounds the cost. The client address comes only from the last `X-Forwarded-For` entry, which the Container Apps ingress appends. Earlier entries are set by the caller, and rotating them would have bypassed the per-client limit.
 
 **One container.** The React build is served by the FastAPI container. Frontend and API share an origin, so there is no CORS, and one commit SHA versions both. One deploy, one rollback.
 
