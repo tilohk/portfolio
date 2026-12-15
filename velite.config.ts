@@ -74,6 +74,14 @@ export default defineConfig({
             repo: s.string().url().optional(),
           })
           .optional(),
+        // Marks a project as for sale. Price in euros. Until the checkout link exists the
+        // project shows as "coming soon".
+        shop: s
+          .object({
+            price: s.number().positive(),
+            checkout: s.string().url().optional(),
+          })
+          .optional(),
         body: s.mdx(),
       }),
     },

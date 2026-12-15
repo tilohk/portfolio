@@ -4,7 +4,15 @@ import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteUrl();
-  const pages = ["", "/about", "/projects", "/journal", "/resume", "/contact"];
+  const pages = [
+    "",
+    "/about",
+    "/projects",
+    "/shop",
+    "/journal",
+    "/resume",
+    "/contact",
+  ];
 
   return [
     ...pages.map((path) => ({ url: `${origin}${path}` })),

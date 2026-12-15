@@ -12,6 +12,7 @@ test("sitemap lists every page and content item", async ({ request }) => {
   for (const path of [
     "/about",
     "/projects",
+    "/shop",
     "/journal",
     "/resume",
     "/contact",

@@ -1,6 +1,7 @@
 import type { Project } from "#site/content";
 import Image from "next/image";
 import Link from "next/link";
+import { formatPrice } from "@/lib/shop";
 
 export function ProjectGrid({ projects }: { projects: Project[] }) {
   return (
@@ -23,6 +24,11 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
             <h2 className="mt-3 text-sm tracking-[0.2em] uppercase transition-colors group-hover:text-plum">
               {project.title}
             </h2>
+            {project.shop && (
+              <p className="mt-1 text-sm text-teal">
+                {formatPrice(project.shop.price)}
+              </p>
+            )}
           </Link>
           {/* Outside the link, so the tags don't become part of its name.
               With a mouse they show on hover; touch screens can't hover, so there they always show. */}

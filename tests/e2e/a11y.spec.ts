@@ -6,6 +6,7 @@ const ROUTES = [
   "/",
   "/projects",
   ...projects.map((p) => `/projects/${p.slug}`),
+  "/shop",
   "/about",
   "/journal",
   ...posts.map((p) => `/journal/${p.slug}`),

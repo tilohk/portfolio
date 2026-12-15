@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ImageLightbox } from "@/components/image-lightbox";
 import { MdxContent } from "@/components/mdx-content";
 import { PageTitle } from "@/components/page-title";
+import { formatPrice } from "@/lib/shop";
 import { BASE_OPEN_GRAPH } from "@/lib/site";
 
 // Every path is prerendered from generateStaticParams, so reading params up front is cheap and keeps
@@ -80,6 +81,24 @@ export default async function CaseStudyPage({
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[16rem_1fr]">
         <dl className="space-y-6 text-sm">
+          {project.shop && (
+            <div>
+              <dt className="tracking-[0.25em] text-teal uppercase">Price</dt>
+              <dd className="mt-1">
+                {formatPrice(project.shop.price)}
+                {project.shop.checkout ? (
+                  <a
+                    href={project.shop.checkout}
+                    className="mt-3 block w-fit bg-plum px-6 py-2.5 font-extrabold tracking-[0.12em] text-cream uppercase font-stretch-expanded transition-colors hover:bg-ink"
+                  >
+                    Buy {project.title}
+                  </a>
+                ) : (
+                  <span className="mt-1 block">Coming soon</span>
+                )}
+              </dd>
+            </div>
+          )}
           <div>
             <dt className="tracking-[0.25em] text-teal uppercase">Role</dt>
             <dd className="mt-1">{project.role}</dd>
