@@ -14,9 +14,7 @@ export const metadata: Metadata = {
 export default function ShopPage() {
   return (
     <div className="space-y-10 px-6 pb-16 lg:px-16 lg:pt-8">
-      <PageTitle intro="Audio plugins and tools from my own music production.">
-        Shop
-      </PageTitle>
+      <PageTitle>Shop</PageTitle>
       <ul className="grid gap-6 lg:grid-cols-3">
         {sortByDate(products).map((product) => (
           <li key={product.slug} className="group">

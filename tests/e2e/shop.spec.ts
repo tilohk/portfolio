@@ -44,7 +44,9 @@ test.describe("a product page shows price, features and installation", () => {
         await expect(buy).toHaveAttribute("href", product.checkout);
       } else {
         await expect(buy).toHaveCount(0);
-        await expect(page.getByText("Coming soon")).toBeVisible();
+        await expect(
+          page.getByText("Coming soon", { exact: true }),
+        ).toBeVisible();
       }
     });
   }
