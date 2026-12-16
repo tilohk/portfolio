@@ -1,34 +1,47 @@
-import { projects } from "#site/content";
+import { products } from "#site/content";
 import { expect, test } from "@playwright/test";
-import { forSale, formatPrice } from "@/lib/shop";
+import { sortByDate } from "@/lib/dates";
+import { formatPrice } from "@/lib/shop";
 
 // Expectations come from the generated content, so the tests keep working as products change.
-const products = forSale(projects);
 
-test("the shop lists every product for sale with its price", async ({
+test("the shop lists every product newest first, with its price", async ({
   page,
 }) => {
   await page.goto("/shop");
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(
-    products.map((p) => p.title),
+    sortByDate(products).map((p) => p.title),
   );
   for (const product of products) {
-    await expect(page.getByRole("link", { name: product.title })).toContainText(
-      formatPrice(product.shop.price),
+    const link = page.getByRole("link", { name: product.title });
+    await expect(link).toContainText(formatPrice(product.price));
+    await expect(link).toHaveAttribute("href", `/shop/${product.slug}`);
+  }
+});
+
+test("products are not listed as projects", async ({ page }) => {
+  await page.goto("/projects");
+  for (const product of products) {
+    await expect(page.getByRole("link", { name: product.title })).toHaveCount(
+      0,
     );
   }
 });
 
-test.describe("a product page shows its price", () => {
+test.describe("a product page shows price, features and installation", () => {
   for (const product of products) {
     test(product.title, async ({ page }) => {
-      await page.goto(`/projects/${product.slug}`);
+      await page.goto(`/shop/${product.slug}`);
       await expect(
-        page.getByText(formatPrice(product.shop.price)),
+        page.getByRole("heading", { level: 1, name: product.title }),
       ).toBeVisible();
+      await expect(page.getByText(formatPrice(product.price))).toBeVisible();
+      for (const name of ["Features", "Installation", "System requirements"]) {
+        await expect(page.getByRole("heading", { name })).toBeVisible();
+      }
       const buy = page.getByRole("link", { name: `Buy ${product.title}` });
-      if (product.shop.checkout) {
-        await expect(buy).toHaveAttribute("href", product.shop.checkout);
+      if (product.checkout) {
+        await expect(buy).toHaveAttribute("href", product.checkout);
       } else {
         await expect(buy).toHaveCount(0);
         await expect(page.getByText("Coming soon")).toBeVisible();
@@ -37,31 +50,35 @@ test.describe("a product page shows its price", () => {
   }
 });
 
-test("a project that is not for sale shows no price", async ({ page }) => {
-  const free = projects.find((p) => !p.shop);
-  if (!free) throw new Error("Expected at least one project not for sale");
-  await page.goto(`/projects/${free.slug}`);
-  await expect(page.getByText("Price", { exact: true })).toHaveCount(0);
-});
-
-// Runs for every demo once a project lists one in its frontmatter.
-test.describe("a project's audio demos can be played", () => {
-  for (const project of projects.filter((p) => p.demos.length > 0)) {
-    test(project.title, async ({ page, request }) => {
-      await page.goto(`/projects/${project.slug}`);
+// Runs for every demo once a product lists one in its frontmatter.
+test.describe("a product's audio demos can be played", () => {
+  for (const product of products.filter((p) => p.demos.length > 0)) {
+    test(product.title, async ({ page, request }) => {
+      await page.goto(`/shop/${product.slug}`);
       await expect(page.getByRole("heading", { name: "Demos" })).toBeVisible();
-      for (const demo of project.demos) {
-        const player = page.getByLabel(demo.title);
-        await expect(player).toHaveAttribute("controls", "");
+      for (const demo of product.demos) {
+        await expect(page.getByLabel(demo.title)).toHaveAttribute(
+          "controls",
+          "",
+        );
         expect((await request.get(demo.file)).ok()).toBe(true);
       }
     });
   }
 });
 
-test("a project without demos shows no demo section", async ({ page }) => {
-  const silent = projects.find((p) => p.demos.length === 0);
-  if (!silent) throw new Error("Expected at least one project without demos");
-  await page.goto(`/projects/${silent.slug}`);
+test("a product without demos shows no demo section", async ({ page }) => {
+  const silent = products.find((p) => p.demos.length === 0);
+  test.skip(!silent, "every product has demos");
+  await page.goto(`/shop/${silent?.slug}`);
   await expect(page.getByRole("heading", { name: "Demos" })).toHaveCount(0);
+});
+
+test.describe("old project URLs redirect to the shop", () => {
+  for (const product of products) {
+    test(product.title, async ({ page }) => {
+      await page.goto(`/projects/${product.slug}`);
+      await expect(page).toHaveURL(`/shop/${product.slug}`);
+    });
+  }
 });

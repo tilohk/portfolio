@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { ImageLightbox } from "@/components/image-lightbox";
 import { MdxContent } from "@/components/mdx-content";
 import { PageTitle } from "@/components/page-title";
-import { formatPrice } from "@/lib/shop";
 import { BASE_OPEN_GRAPH } from "@/lib/site";
 
 // Every path is prerendered from generateStaticParams, so reading params up front is cheap and keeps
@@ -81,24 +80,6 @@ export default async function CaseStudyPage({
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[16rem_1fr]">
         <dl className="space-y-6 text-sm">
-          {project.shop && (
-            <div>
-              <dt className="tracking-[0.25em] text-teal uppercase">Price</dt>
-              <dd className="mt-1">
-                {formatPrice(project.shop.price)}
-                {project.shop.checkout ? (
-                  <a
-                    href={project.shop.checkout}
-                    className="mt-3 block w-fit bg-plum px-6 py-2.5 font-extrabold tracking-[0.12em] text-cream uppercase font-stretch-expanded transition-colors hover:bg-ink"
-                  >
-                    Buy {project.title}
-                  </a>
-                ) : (
-                  <span className="mt-1 block">Coming soon</span>
-                )}
-              </dd>
-            </div>
-          )}
           <div>
             <dt className="tracking-[0.25em] text-teal uppercase">Role</dt>
             <dd className="mt-1">{project.role}</dd>
@@ -138,33 +119,7 @@ export default async function CaseStudyPage({
             </div>
           )}
         </dl>
-        <div>
-          {project.demos.length > 0 && (
-            <section aria-labelledby="demos" className="mb-12">
-              <h2
-                id="demos"
-                className="text-sm tracking-[0.25em] text-teal uppercase"
-              >
-                Demos
-              </h2>
-              <ul className="mt-4 space-y-5">
-                {project.demos.map((demo) => (
-                  <li key={demo.file}>
-                    <p>{demo.title}</p>
-                    <audio
-                      controls
-                      preload="none"
-                      src={demo.file}
-                      aria-label={demo.title}
-                      className="mt-2 w-full"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <MdxContent code={project.body} />
-        </div>
+        <MdxContent code={project.body} />
       </div>
     </article>
   );

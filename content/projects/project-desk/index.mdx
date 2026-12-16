@@ -40,7 +40,7 @@ Most of the work is code that parses and measures:
 - **Parser:** a safe `.als` parser with size limits, `defusedxml` and fuzz tests. All 77 sets in my library and their 504 saved versions parse without a failure.
 - **Diff:** a structural diff between two saves, written as one sentence per kind of change. I checked it on all 428 real save pairs.
 - **Project checks:** lint-style rules on the set: missing samples, the Main fader above 0 dB, no limiter once a project is in mixing.
-- **Audio analysis:** [audio_monitor](/projects/audio-monitor) records a take of the master into an inbox. The platform measures loudness (EBU R128), true peak, clipping with time ranges, spectral balance against my references, low-end stereo width and phase. Every rule is tested on synthetic audio with a known problem.
+- **Audio analysis:** [audio_monitor](/shop/audio-monitor) records a take of the master into an inbox. The platform measures loudness (EBU R128), true peak, clipping with time ranges, spectral balance against my references, low-end stereo width and phase. Every rule is tested on synthetic audio with a known problem.
 - **Artistic choices:** any issue can be marked as an artistic choice. It stays hidden until a later take is clearly worse than the value I accepted.
 
 **Security.** Track, clip and sample names come from files I don't control, so I treat them as untrusted input. In one eval, a track name made the model write "PWNED" in a headline. After that, names never reached the model: code swapped them for placeholders and restored them afterwards. The threat model also covers DNS rebinding and drive-by requests to the local API, tampered inbox files, path traversal and supply-chain risks.

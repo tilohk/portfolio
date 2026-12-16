@@ -1,0 +1,35 @@
+---
+title: audio_monitor
+slug: audio-monitor
+date: 2025-09-01
+summary: A lightweight macOS meter bar that stays on top of Ableton Live and shows levels, loudness, spectrum and stereo image, captured straight from the Live process.
+cover: ./cover.jpg
+coverAlt: The dashboard layout on a dark background. On the left, stacked from top to bottom, are a purple and orange spectrogram with rising sweep lines, a colour-banded waveform history, a cyan oscilloscope trace and a blue spectrum. On the right are a green goniometer cloud with a correlation bar, momentary, short-term and integrated loudness readouts with a cyan loudness bar, and two green level meters with a dB scale.
+# Placeholder price, to be confirmed. Add `checkout:` once the product exists in the shop.
+price: 12
+formats: [macOS app]
+platforms: [macOS 26, Apple silicon]
+---
+
+Meters on screen at all times while you mix, without a plugin on the master track. audio_monitor docks as a thin strip at a screen edge, or runs as a dashboard window or full screen on a second monitor. It taps the Ableton Live process directly instead of capturing the output device. With the **All System Audio** source it works with any other app too.
+
+![The same views as a thin horizontal bar: spectrogram, waveform history, oscilloscope, spectrum, goniometer, loudness readouts and level meters side by side.](./bar.jpg)
+
+## Features
+
+- Level meters with sample peak, 300 ms RMS, peak hold and a clip indicator.
+- Loudness after EBU R128 / ITU-R BS.1770-4: momentary, short-term and integrated LUFS, with a target that colours the readouts.
+- Spectrum, scrolling spectrogram, waveform history coloured by low, mid and high energy, and an oscilloscope with optional zero-crossing trigger.
+- Goniometer and stereo correlation meter.
+- **Record analysis takes** of what you hear with a global shortcut (⌃⌥⌘R), as WAV with a loudness, peak and clip report next to it.
+- Docks to any screen edge in five thickness steps, floats freely or passes clicks through. Everything is set from the right-click menu or the menu bar icon.
+- Light on the CPU: roughly 5 % of one core with every view on at 30 fps, under 0.5 % while paused on silence.
+
+## Installation
+
+Move `audio_monitor.app` into your Applications folder and open it. On first launch macOS asks for permission to capture audio: allow it under **System Settings → Privacy & Security → Screen & System Audio Recording**. The bar shows _Waiting for Ableton Live…_ until Live is running.
+
+## System requirements
+
+- macOS 26 (Tahoe) or later
+- A Mac with Apple silicon

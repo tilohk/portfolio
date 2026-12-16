@@ -75,15 +75,26 @@ export default defineConfig({
           })
           .optional(),
         privateRepo: s.boolean().default(false),
-        // Marks a project as for sale. Price in euros. Until the checkout link exists the
-        // project shows as "coming soon".
-        shop: s
-          .object({
-            price: s.number().positive(),
-            checkout: s.string().url().optional(),
-          })
-          .optional(),
-        // Audio demos colocated with the project (MP3 plays everywhere). The title says what you hear.
+        body: s.mdx(),
+      }),
+    },
+    products: {
+      name: "Product",
+      pattern: "shop/*/index.mdx",
+      schema: s.object({
+        title: s.string().max(80),
+        slug: s.slug("products"),
+        // First release; the shop lists the newest first.
+        date: s.isodate(),
+        summary: s.string().max(200),
+        cover: s.image(),
+        coverAlt: s.string().min(1),
+        // In euros. Until the checkout link exists the page shows "Coming soon".
+        price: s.number().positive(),
+        checkout: s.string().url().optional(),
+        formats: s.array(s.string()).min(1),
+        platforms: s.array(s.string()).min(1),
+        // Colocated MP3s (they play everywhere). The title says what you hear.
         demos: s
           .array(s.object({ title: s.string().max(100), file: s.file() }))
           .default([]),

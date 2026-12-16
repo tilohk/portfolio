@@ -1,0 +1,39 @@
+---
+title: dub_siren
+slug: dub-siren
+date: 2026-11-21
+summary: An instrument plugin modelled on a classic dub siren pedal, with an LFO-swept oscillator, a trigger button and a tape echo that can run into self-oscillation.
+cover: ./cover.jpg
+coverAlt: The plugin window on a green case. Brushed-metal panels with black knobs are grouped under coloured title bars for Siren, Decay, LFO, Echo and Out. On the right are Throw, Kill and Freeze buttons, a red siren lamp and a large black trigger pad. A preset selector at the top left shows Classic Siren.
+# Placeholder price, to be confirmed. Add `checkout:` once the product exists in the shop.
+price: 10
+formats: [VST3, AU, LV2, Standalone]
+platforms: [macOS, Windows, Linux]
+---
+
+## Features
+
+- **Play it like a pedal or a synth.** A square, saw, triangle or sine wave from the trigger button, MIDI notes or an automated Trigger parameter. Other notes transpose the base pitch, so you can tap one key or play melodies.
+- **The siren sweep.** An LFO bends the pitch upwards in seven shapes, with a pitch sweep when you let go. **Accel** speeds the LFO up or slows it down while the trigger is held.
+- **Rotor mode** models an air-raid siren that spins up while held and coasts down after release.
+- **Tape echo** with tempo sync, feedback up to 120 % for self-oscillation, Tape wear, Tone and Level.
+- **Performance buttons:** **Throw** plays only the echo, **Kill** stops feeding it and **Freeze** loops what is in it.
+- Drive and a soft limiter on the output, and five factory presets.
+
+## Installation
+
+The download contains the plug-ins, the standalone app and `INSTALL.txt` with these steps.
+
+**macOS:** open Terminal, type `bash ` (with a space), drag `install-macos.sh` from the unpacked folder into the window and press Enter. It installs the VST3, the AU and the app. No administrator password is needed.
+
+**Windows:** copy `dub_siren.vst3` to `C:\Program Files\Common Files\VST3\`. The standalone `dub_siren.exe` runs from anywhere.
+
+**Linux:** copy `dub_siren.vst3` to `~/.vst3/` and `dub_siren.lv2` to `~/.lv2/`.
+
+Then rescan plug-ins in your DAW. In Ableton Live: **Settings → Plug-Ins**, hold **Option** and click **Rescan**.
+
+## System requirements
+
+- macOS 10.13 or later, Apple silicon and Intel
+- Windows 10 or later, 64-bit
+- Linux x86_64 with glibc 2.35 or later (Ubuntu 22.04+, Fedora 36+), ALSA or JACK for the standalone app
