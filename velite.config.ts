@@ -66,7 +66,7 @@ export default defineConfig({
         coverAlt: s.string().min(1),
         // Inverts the blurred landing-page backdrop so its light caption stays readable.
         lightCover: s.boolean().default(false),
-        // Shown as the landing page's latest project instead of the newest one.
+        // Shown as the landing page's featured project instead of the newest one.
         featured: s.boolean().default(false),
         links: s
           .object({
@@ -75,6 +75,29 @@ export default defineConfig({
           })
           .optional(),
         privateRepo: s.boolean().default(false),
+        body: s.mdx(),
+      }),
+    },
+    products: {
+      name: "Product",
+      pattern: "shop/*/index.mdx",
+      schema: s.object({
+        title: s.string().max(80),
+        slug: s.slug("products"),
+        // First release; the shop lists the newest first.
+        date: s.isodate(),
+        summary: s.string().max(200),
+        cover: s.image(),
+        coverAlt: s.string().min(1),
+        // In euros. Without a price, or until the checkout link exists, the page shows "Coming soon".
+        price: s.number().positive().optional(),
+        checkout: s.string().url().optional(),
+        formats: s.array(s.string()).min(1),
+        platforms: s.array(s.string()).min(1),
+        // Colocated MP3s (they play everywhere). The title says what you hear.
+        demos: s
+          .array(s.object({ title: s.string().max(100), file: s.file() }))
+          .default([]),
         body: s.mdx(),
       }),
     },

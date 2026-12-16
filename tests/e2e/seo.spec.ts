@@ -1,9 +1,10 @@
-import { posts, projects } from "#site/content";
+import { posts, products, projects } from "#site/content";
 import { expect, test } from "@playwright/test";
 
 // Absolute URLs use the site origin, which is localhost:3000 outside Vercel.
 const contentPaths = [
   ...projects.map((p) => `/projects/${p.slug}`),
+  ...products.map((p) => `/shop/${p.slug}`),
   ...posts.map((p) => `/journal/${p.slug}`),
 ];
 
@@ -12,6 +13,7 @@ test("sitemap lists every page and content item", async ({ request }) => {
   for (const path of [
     "/about",
     "/projects",
+    "/shop",
     "/journal",
     "/resume",
     "/contact",

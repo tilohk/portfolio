@@ -1,4 +1,4 @@
-import { posts, projects } from "#site/content";
+import { posts, products, projects } from "#site/content";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -6,6 +6,8 @@ const ROUTES = [
   "/",
   "/projects",
   ...projects.map((p) => `/projects/${p.slug}`),
+  "/shop",
+  ...products.map((p) => `/shop/${p.slug}`),
   "/about",
   "/journal",
   ...posts.map((p) => `/journal/${p.slug}`),
