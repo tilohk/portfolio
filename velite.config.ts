@@ -74,6 +74,7 @@ export default defineConfig({
             repo: s.string().url().optional(),
           })
           .optional(),
+        privateRepo: s.boolean().default(false),
         body: s.mdx(),
       }),
     },

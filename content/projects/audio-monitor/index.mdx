@@ -1,15 +1,15 @@
 ---
 title: audio_monitor
 slug: audio-monitor
-tags: [software, music, open source]
+tags: [software, music]
 date: 2025-09-01
 summary: A lightweight macOS meter bar that stays on top of Ableton Live and shows levels, loudness, spectrum and stereo image, captured straight from the Live process.
 role: Design and development
 stack: [Swift 6.2, Core Audio, Metal, Accelerate, Claude Code]
 cover: ./cover.jpg
 coverAlt: The dashboard layout on a dark background. On the left, stacked from top to bottom, are a purple and orange spectrogram with rising sweep lines, a colour-banded waveform history, a cyan oscilloscope trace and a blue spectrum. On the right are a green goniometer cloud with a correlation bar, momentary, short-term and integrated loudness readouts with a cyan loudness bar, and two green level meters with a dB scale.
-links:
-  repo: https://github.com/tilohk/audio_monitor
+# The source code is private ahead of a commercial release.
+privateRepo: true
 ---
 
 ## Context
@@ -40,4 +40,4 @@ I built it in Claude Code sessions. The focus was low CPU use and low latency:
 
 ## Outcome
 
-The app runs on macOS 26 with Apple silicon and is open source under the MIT licence. With every view on and the bar at full screen width, it uses roughly 5 % of one core at 30 fps and under 0.5 % while paused on silence. Most of that cost is macOS presenting frames, not the analysis.
+The app runs on macOS 26 with Apple silicon. With every view on and the bar at full screen width, it uses roughly 5 % of one core at 30 fps and under 0.5 % while paused on silence. Most of that cost is macOS presenting frames, not the analysis.
