@@ -66,7 +66,7 @@ export default defineConfig({
         coverAlt: s.string().min(1),
         // Inverts the blurred landing-page backdrop so its light caption stays readable.
         lightCover: s.boolean().default(false),
-        // Shown as the landing page's latest project instead of the newest one.
+        // Shown as the landing page's featured project instead of the newest one.
         featured: s.boolean().default(false),
         links: s
           .object({

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatMonthRange,
-  latestProject,
+  featuredProject,
   sortByDate,
 } from "./dates";
 
@@ -18,7 +18,7 @@ describe("sortByDate", () => {
   });
 });
 
-describe("latestProject", () => {
+describe("featuredProject", () => {
   const old = { id: "old", date: "2024-03-01T00:00:00.000Z", featured: false };
   const newest = {
     id: "new",
@@ -27,11 +27,13 @@ describe("latestProject", () => {
   };
 
   it("picks the newest project when none is featured", () => {
-    expect(latestProject([old, newest])?.id).toBe("new");
+    expect(featuredProject([old, newest])?.id).toBe("new");
   });
 
   it("picks a featured project over a newer one", () => {
-    expect(latestProject([{ ...old, featured: true }, newest])?.id).toBe("old");
+    expect(featuredProject([{ ...old, featured: true }, newest])?.id).toBe(
+      "old",
+    );
   });
 });
 

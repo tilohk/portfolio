@@ -6,7 +6,7 @@ export function sortByDate<T extends { date: string }>(
 }
 
 /** The featured project if one is marked, otherwise the newest. */
-export function latestProject<T extends { date: string; featured: boolean }>(
+export function featuredProject<T extends { date: string; featured: boolean }>(
   projects: readonly T[],
 ): T | undefined {
   return projects.find((p) => p.featured) ?? sortByDate(projects)[0];
