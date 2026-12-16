@@ -43,3 +43,25 @@ test("a project that is not for sale shows no price", async ({ page }) => {
   await page.goto(`/projects/${free.slug}`);
   await expect(page.getByText("Price", { exact: true })).toHaveCount(0);
 });
+
+// Runs for every demo once a project lists one in its frontmatter.
+test.describe("a project's audio demos can be played", () => {
+  for (const project of projects.filter((p) => p.demos.length > 0)) {
+    test(project.title, async ({ page, request }) => {
+      await page.goto(`/projects/${project.slug}`);
+      await expect(page.getByRole("heading", { name: "Demos" })).toBeVisible();
+      for (const demo of project.demos) {
+        const player = page.getByLabel(demo.title);
+        await expect(player).toHaveAttribute("controls", "");
+        expect((await request.get(demo.file)).ok()).toBe(true);
+      }
+    });
+  }
+});
+
+test("a project without demos shows no demo section", async ({ page }) => {
+  const silent = projects.find((p) => p.demos.length === 0);
+  if (!silent) throw new Error("Expected at least one project without demos");
+  await page.goto(`/projects/${silent.slug}`);
+  await expect(page.getByRole("heading", { name: "Demos" })).toHaveCount(0);
+});

@@ -132,7 +132,33 @@ export default async function CaseStudyPage({
             </div>
           )}
         </dl>
-        <MdxContent code={project.body} />
+        <div>
+          {project.demos.length > 0 && (
+            <section aria-labelledby="demos" className="mb-12">
+              <h2
+                id="demos"
+                className="text-sm tracking-[0.25em] text-teal uppercase"
+              >
+                Demos
+              </h2>
+              <ul className="mt-4 space-y-5">
+                {project.demos.map((demo) => (
+                  <li key={demo.file}>
+                    <p>{demo.title}</p>
+                    <audio
+                      controls
+                      preload="none"
+                      src={demo.file}
+                      aria-label={demo.title}
+                      className="mt-2 w-full"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <MdxContent code={project.body} />
+        </div>
       </div>
     </article>
   );

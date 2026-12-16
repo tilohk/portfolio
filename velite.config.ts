@@ -82,6 +82,10 @@ export default defineConfig({
             checkout: s.string().url().optional(),
           })
           .optional(),
+        // Audio demos colocated with the project (MP3 plays everywhere). The title says what you hear.
+        demos: s
+          .array(s.object({ title: s.string().max(100), file: s.file() }))
+          .default([]),
         body: s.mdx(),
       }),
     },
