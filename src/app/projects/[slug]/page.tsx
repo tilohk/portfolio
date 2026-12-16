@@ -131,6 +131,12 @@ export default async function CaseStudyPage({
               </dd>
             </div>
           )}
+          {project.privateRepo && (
+            <div>
+              <dt className="tracking-[0.25em] text-teal uppercase">Code</dt>
+              <dd className="mt-1">Private ahead of a commercial release</dd>
+            </div>
+          )}
         </dl>
         <div>
           {project.demos.length > 0 && (

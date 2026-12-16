@@ -1,15 +1,15 @@
 ---
 title: audible_spec
 slug: audible-spec
-tags: [software, music, open source]
+tags: [software, music]
 date: 2026-11-19
-summary: An open-source instrument plugin that reads an image as a spectrogram, turns it into sound and lets you play it from MIDI in your DAW.
+summary: An instrument plugin that reads an image as a spectrogram, turns it into sound and lets you play it from MIDI in your DAW.
 role: Design and development
 stack: [C++20, JUCE 8, Python, CMake, GitHub Actions, Claude Code]
 cover: ./cover.jpg
 coverAlt: The plugin window. On the left, a grayscale photo of a cracked wall. On the right, its spectrogram with teal start and loop markers. Below are knobs for envelope, pitch, sample, filter and output, and a button to drag the WAV to a track.
-links:
-  repo: https://github.com/tilohk/audible_spec
+# The source code is private ahead of a commercial release.
+privateRepo: true
 ---
 
 ## Context
@@ -18,7 +18,7 @@ During an earlier project I built a Python script that turns an image into sound
 
 The script worked, but I wanted to use it directly while making music with Ableton. So I turned it into an experimental instrument plugin: load an image, render it and play the result from MIDI like a sampler.
 
-The plugin is open source under the AGPLv3. It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
+It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
 
 ## Approach
 
