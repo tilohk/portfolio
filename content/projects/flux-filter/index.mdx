@@ -1,22 +1,22 @@
 ---
 title: flux_filter
 slug: flux-filter
-tags: [software, music, open source]
+tags: [software, music]
 date: 2026-11-22
-summary: An open-source formant filter plugin. A field of living resonant cells shapes any sound into vowels, throats and growls, from a still filter to an unstable organism.
+summary: A formant filter plugin. A field of living resonant cells shapes any sound into vowels, throats and growls, from a still filter to an unstable organism.
 role: Design and development
 stack: [C++20, JUCE 8, CMake, GitHub Actions, Claude Code]
 cover: ./cover.jpg
 coverAlt: The plugin window in Cut mode. At the top, an amber response curve with a swarm of notches over a live spectrum, next to output meters with Mix and Gain. Below are the Shape, Flux and Character sections, with a large Flux knob in the centre, and two LFOs with a modulation panel at the bottom.
-links:
-  repo: https://github.com/tilohk/flux_filter
+# The source code is private ahead of a commercial release.
+privateRepo: true
 ---
 
 ## Context
 
 flux_filter is an experimental filter plugin. It is a field of up to 16 resonant cells, grouped into up to five formants, that shapes any sound into vowels, throats and growls. The cells drift, feed on the input, ring into each other, and are born and die. **Flux** sets how alive the field is: at zero it is a still formant filter, turned up it becomes unstable and chaotic.
 
-The plugin is open source under the AGPLv3. It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
+It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
 
 ## Approach
 

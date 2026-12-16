@@ -1,22 +1,22 @@
 ---
 title: dub_siren
 slug: dub-siren
-tags: [software, music, open source]
+tags: [software, music]
 date: 2026-11-21
-summary: An open-source instrument plugin modelled on a classic dub siren pedal, with an LFO-swept oscillator, a trigger button and a tape echo that can run into self-oscillation.
+summary: An instrument plugin modelled on a classic dub siren pedal, with an LFO-swept oscillator, a trigger button and a tape echo that can run into self-oscillation.
 role: Design and development
 stack: [C++20, JUCE 8, CMake, GitHub Actions, Claude Code]
 cover: ./cover.jpg
 coverAlt: The plugin window on a green case. Brushed-metal panels with black knobs are grouped under coloured title bars for Siren, Decay, LFO, Echo and Out. On the right are Throw, Kill and Freeze buttons, a red siren lamp and a large black trigger pad. A preset selector at the top left shows Classic Siren.
-links:
-  repo: https://github.com/tilohk/dub_siren
+# The source code is private ahead of a commercial release.
+privateRepo: true
 ---
 
 ## Context
 
 dub_siren is an instrument plugin modelled on a classic dub siren pedal: an oscillator swept by an LFO, a trigger button, a pitch sweep when you let go, and a tape-style echo that can run past 100 % feedback into self-oscillation.
 
-The plugin is open source under the AGPLv3. It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
+It runs as VST3, AU, LV2 and a standalone app on macOS, Windows and Linux.
 
 ## Approach
 

@@ -138,3 +138,17 @@ test("shows the not-found page for unknown projects", async ({ page }) => {
     /noindex/,
   );
 });
+
+test.describe("a project with a private repository says so instead of linking it", () => {
+  for (const project of projects.filter((p) => p.privateRepo)) {
+    test(project.title, async ({ page }) => {
+      await page.goto(`/projects/${project.slug}`);
+      await expect(
+        page.getByText("Private ahead of a commercial release"),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "View repository" }),
+      ).toHaveCount(0);
+    });
+  }
+});
