@@ -24,7 +24,6 @@ export default function ShopPage() {
                   src={product.cover}
                   alt={product.coverAlt}
                   fill
-                  loading="eager"
                   placeholder="blur"
                   sizes="(min-width: 1024px) 33vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
