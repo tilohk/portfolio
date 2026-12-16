@@ -33,9 +33,11 @@ export default function ShopPage() {
               <h2 className="mt-3 text-sm tracking-[0.2em] uppercase transition-colors group-hover:text-plum">
                 {product.title}
               </h2>
-              <p className="mt-1 text-sm text-teal">
-                {formatPrice(product.price)}
-              </p>
+              {product.price && (
+                <p className="mt-1 text-sm text-teal">
+                  {formatPrice(product.price)}
+                </p>
+              )}
             </Link>
           </li>
         ))}

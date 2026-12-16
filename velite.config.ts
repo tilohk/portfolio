@@ -89,8 +89,8 @@ export default defineConfig({
         summary: s.string().max(200),
         cover: s.image(),
         coverAlt: s.string().min(1),
-        // In euros. Until the checkout link exists the page shows "Coming soon".
-        price: s.number().positive(),
+        // In euros. Without a price, or until the checkout link exists, the page shows "Coming soon".
+        price: s.number().positive().optional(),
         checkout: s.string().url().optional(),
         formats: s.array(s.string()).min(1),
         platforms: s.array(s.string()).min(1),

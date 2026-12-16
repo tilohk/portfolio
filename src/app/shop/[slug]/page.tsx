@@ -74,8 +74,8 @@ export default async function ProductPage({
           <div>
             <dt className="tracking-[0.25em] text-teal uppercase">Price</dt>
             <dd className="mt-1">
-              {formatPrice(product.price)}
-              {product.checkout ? (
+              {product.price && formatPrice(product.price)}
+              {product.price && product.checkout ? (
                 <a
                   href={product.checkout}
                   className="mt-3 block w-fit bg-plum px-6 py-2.5 font-extrabold tracking-[0.12em] text-cream uppercase font-stretch-expanded transition-colors hover:bg-ink"

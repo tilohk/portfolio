@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/shop";
 
 // Expectations come from the generated content, so the tests keep working as products change.
 
-test("the shop lists every product newest first, with its price", async ({
+test("the shop lists every product newest first, with its price if set", async ({
   page,
 }) => {
   await page.goto("/shop");
@@ -14,7 +14,11 @@ test("the shop lists every product newest first, with its price", async ({
   );
   for (const product of products) {
     const link = page.getByRole("link", { name: product.title });
-    await expect(link).toContainText(formatPrice(product.price));
+    if (product.price) {
+      await expect(link).toContainText(formatPrice(product.price));
+    } else {
+      await expect(link).not.toContainText("€");
+    }
     await expect(link).toHaveAttribute("href", `/shop/${product.slug}`);
   }
 });
@@ -35,12 +39,16 @@ test.describe("a product page shows price, features and installation", () => {
       await expect(
         page.getByRole("heading", { level: 1, name: product.title }),
       ).toBeVisible();
-      await expect(page.getByText(formatPrice(product.price))).toBeVisible();
+      if (product.price) {
+        await expect(page.getByText(formatPrice(product.price))).toBeVisible();
+      } else {
+        await expect(page.getByText(/€\d/)).toHaveCount(0);
+      }
       for (const name of ["Features", "Installation", "System requirements"]) {
         await expect(page.getByRole("heading", { name })).toBeVisible();
       }
       const buy = page.getByRole("link", { name: `Buy ${product.title}` });
-      if (product.checkout) {
+      if (product.price && product.checkout) {
         await expect(buy).toHaveAttribute("href", product.checkout);
       } else {
         await expect(buy).toHaveCount(0);
