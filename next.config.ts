@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
       destination: "/projects/:slug*",
       permanent: true,
     },
+    // These were projects until they went on sale.
+    {
+      source: "/projects/:slug(smpl-breaks|dub-siren|audio-monitor)",
+      destination: "/shop/:slug",
+      permanent: true,
+    },
   ],
   turbopack: {
     rules: {

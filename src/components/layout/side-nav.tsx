@@ -4,6 +4,7 @@ import { NavLink } from "./nav-link";
 
 const NAV_ITEMS = [
   { href: "/about", label: "About" },
+  { href: "/shop", label: "Shop" },
   { href: "/projects", label: "Projects" },
   { href: "/journal", label: "Journal" },
   { href: "/resume", label: "Resume" },

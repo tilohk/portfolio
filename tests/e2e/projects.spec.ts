@@ -1,6 +1,6 @@
 import { projects } from "#site/content";
 import { expect, test } from "@playwright/test";
-import { latestProject, sortByDate } from "@/lib/dates";
+import { featuredProject, sortByDate } from "@/lib/dates";
 
 // Expectations come from the generated content, so the tests keep working as content changes.
 test("lists all projects newest first, each with its tags", async ({
@@ -70,17 +70,17 @@ test.describe("old category URLs redirect", () => {
   }
 });
 
-test.describe("the landing page links to the latest project", () => {
-  const latest = latestProject(projects);
-  if (!latest) throw new Error("Expected at least one project in content/");
+test.describe("the landing page links to the featured project", () => {
+  const featured = featuredProject(projects);
+  if (!featured) throw new Error("Expected at least one project in content/");
 
   // The text link and the cover area, which is named by its caption.
-  for (const name of ["Latest project", latest.title]) {
+  for (const name of ["Featured project", featured.title]) {
     test(`through "${name}"`, async ({ page }) => {
       await page.goto("/");
       await page.getByRole("link", { name, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        latest.title,
+        featured.title,
       );
     });
   }
@@ -91,12 +91,12 @@ test.describe("the landing page links to the latest project", () => {
     await page.goto("/");
     // The first image in the cover link is the blurred backdrop.
     const backdrop = page
-      .getByRole("link", { name: latest.title, exact: true })
+      .getByRole("link", { name: featured.title, exact: true })
       .locator("img")
       .first();
     await expect(backdrop).toHaveCSS(
       "filter",
-      latest.lightCover ? /invert\(1\)/ : /^blur\([^)]*\)$/,
+      featured.lightCover ? /invert\(1\)/ : /^blur\([^)]*\)$/,
     );
   });
 });
@@ -137,4 +137,18 @@ test("shows the not-found page for unknown projects", async ({ page }) => {
     "content",
     /noindex/,
   );
+});
+
+test.describe("a project with a private repository says so instead of linking it", () => {
+  for (const project of projects.filter((p) => p.privateRepo)) {
+    test(project.title, async ({ page }) => {
+      await page.goto(`/projects/${project.slug}`);
+      await expect(
+        page.getByText("Private ahead of a commercial release"),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "View repository" }),
+      ).toHaveCount(0);
+    });
+  }
 });
